@@ -1,0 +1,24 @@
+# ykitten: runtime state + ledger symlinks stay out of history
+.ykitten/
+.cursor/retros
+.cursor/improve/counterfactual-batches
+.cursor/improve/corpus
+.cursor/improve/replays
+.cursor/improve/oracle
+.cursor/improve/context-decomposition-batches
+# ykitten: kit files installed by `ykitten init` (managed by the hub, not this repo)
+/.cursor/
+/backend/
+/bin/
+/config/
+/docs/
+/federation/
+/host.adapter.json
+/observatory/
+/plans/
+/process-kit/
+/schemas/
+/scripts/
+/skills-adoption-upgrades.json
+/skills-portable.json
+/tools/audit/
