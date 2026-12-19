@@ -7,6 +7,7 @@ on:
     - cron: "17 * * * *"
   workflow_dispatch:
 permissions:
+  actions: read
   contents: read
   pages: write
   id-token: write
@@ -19,6 +20,8 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
+    env:
+      PAGES_ARTIFACT: github-pages-${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -32,6 +35,25 @@ jobs:
         run: node tools/forecast.mjs _site/forecast.json https://fechterj.github.io/aeolus/forecast.json
       - uses: actions/upload-pages-artifact@v3
         with:
+          name: ${{ env.PAGES_ARTIFACT }}
           path: _site
+      - name: Wait for the Pages artifact to appear
+        timeout-minutes: 2
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          endpoint="repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=$PAGES_ARTIFACT"
+          for delay in 1 2 4 8 16 30; do
+            if count=$(gh api "$endpoint" --jq '.total_count') && [[ "$count" == 1 ]]; then
+              exit 0
+            fi
+            sleep "$delay"
+          done
+          gh api "$endpoint" --jq '.total_count' | grep -qx 1 || {
+            echo "::error::Expected one visible artifact named $PAGES_ARTIFACT"
+            exit 1
+          }
       - id: deploy
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: ${{ env.PAGES_ARTIFACT }}
